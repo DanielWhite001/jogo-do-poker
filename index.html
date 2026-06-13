@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!--
+    =============================================
+    JOGO DE TERROR PSICOLÓGICO - HTML
+    =============================================
+    Estrutura do jogo:
+    1. Tela Inicial (#start-screen)
+    2. Container do Jogo (#game-container)
+       - Texto da pergunta
+       - Botões SIM/NÃO
+       - Campo de input (última pergunta)
+    3. Tela Final (#final-screen)
+    =============================================
+  -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Survey</title>
+    <meta name="description" content="Responda às perguntas. Seja honesto." />
+
+    <!-- Fonte monospace estilizada do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Nosso arquivo de estilos -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ==========================================
+       1. TELA INICIAL
+       ==========================================
+       Primeira coisa que o usuário vê.
+       Um título, uma instrução e um botão.
+  -->
+    <div id="start-screen">
+      <h1 class="start-title">THE MAN BEHIND EVERYTHING</h1>
+      <p class="start-subtitle">responda com honestidade</p>
+      <button id="start-btn" class="start-btn">Iniciar</button>
+    </div>
+
+    <!-- ==========================================
+       2. CONTAINER DO JOGO
+       ==========================================
+       Contém a pergunta e as opções de resposta.
+       Começa com display:none (escondido).
+  -->
+    <div id="game-container">
+      <!-- Texto da pergunta atual -->
+      <p id="question-text"></p>
+
+      <!-- Botões SIM e NÃO (perguntas normais) -->
+      <div id="buttons-container">
+        <button id="btn-yes" class="btn-answer">Sim</button>
+        <button id="btn-no" class="btn-answer">Não</button>
+      </div>
+
+      <!-- Campo de input (aparece SOMENTE na última pergunta) -->
+      <div id="input-container">
+        <input
+          type="text"
+          id="name-input"
+          maxlength="7"
+          placeholder="digite..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    <!-- Contador de perguntas (canto inferior direito) -->
+    <span id="question-counter"></span>
+
+    <!-- ==========================================
+       3. TELA FINAL (Scare)
+       ==========================================
+       Exibida quando o jogador digita "CATRIEL".
+       Mostra uma mensagem final assustadora.
+  -->
+    <div id="final-screen">
+      <p class="final-message">EU SEI QUEM VOCÊ É</p>
+      <p class="final-name">C A T R I E L</p>
+      <p class="final-submessage">eu sempre estive aqui</p>
+    </div>
+
+    <!-- Nosso arquivo de lógica (carregado por último) -->
+    <script src="script.js"></script>
+  </body>
+</html>

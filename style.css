@@ -1,0 +1,452 @@
+/* ==============================================
+   JOGO DE TERROR PSICOLÓGICO - ESTILOS
+   ==============================================
+   Este arquivo controla toda a aparência visual
+   e as animações do jogo. Está dividido em seções:
+   1. Reset e Base
+   2. Efeitos de Atmosfera (scanlines, vinheta)
+   3. Tela Inicial
+   4. Container do Jogo
+   5. Botões
+   6. Campo de Input (última pergunta)
+   7. Tela Final (scare)
+   8. Animações (@keyframes)
+   ============================================== */
+
+/* --- Fonte do Google Fonts (importada no HTML) --- */
+
+/* ==============================================
+   1. RESET E BASE
+   ============================================== */
+
+/* Remove margens/paddings padrão e define box-sizing */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Corpo da página: fundo muito escuro, centralizado */
+body {
+  background-color: #0a0a0a;
+  color: #c8c8c8;
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==============================================
+   2. EFEITOS DE ATMOSFERA
+   ============================================== */
+
+/*
+  Scanlines CRT - linhas horizontais semitransparentes
+  que simulam um monitor antigo. Usamos um pseudo-elemento
+  cobrindo toda a tela com um gradiente repetido.
+*/
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Linhas de 2px: 1px transparente, 1px escuro */
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15) 0px,
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none; /* Não bloqueia cliques */
+  z-index: 1000;
+}
+
+/*
+  Vinheta - escurece as bordas da tela com uma
+  sombra interna, criando foco no centro.
+*/
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Sombra interna grande e escura */
+  box-shadow: inset 0 0 150px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* ==============================================
+   3. TELA INICIAL (Start Screen)
+   ============================================== */
+
+#start-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  /* Animação: aparece suavemente */
+  animation: fadeIn 2s ease-in-out;
+}
+
+/* Título do jogo na tela inicial */
+.start-title {
+  font-size: 2rem;
+  color: #8b0000;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  /* Efeito de brilho vermelho sutil */
+  text-shadow:
+    0 0 10px rgba(139, 0, 0, 0.5),
+    0 0 40px rgba(139, 0, 0, 0.2);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+/* Subtítulo / instrução */
+.start-subtitle {
+  font-size: 0.85rem;
+  color: #555;
+  letter-spacing: 3px;
+  animation: flicker 4s ease-in-out infinite;
+}
+
+/* Botão de iniciar */
+.start-btn {
+  background: transparent;
+  border: 1px solid #8b0000;
+  color: #8b0000;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem;
+  padding: 12px 50px;
+  cursor: pointer;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.start-btn:hover {
+  background: rgba(139, 0, 0, 0.15);
+  box-shadow:
+    0 0 15px rgba(139, 0, 0, 0.3),
+    inset 0 0 15px rgba(139, 0, 0, 0.1);
+  transform: scale(1.02);
+}
+
+/* ==============================================
+   4. CONTAINER DO JOGO
+   ============================================== */
+
+#game-container {
+  display: none; /* Escondido até o jogo começar */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 50px;
+  max-width: 700px;
+  width: 90%;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+/* Texto da pergunta */
+#question-text {
+  font-size: 1.4rem;
+  line-height: 1.8;
+  color: #c8c8c8;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Transição suave de opacidade */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  letter-spacing: 1px;
+}
+
+/* Quando a pergunta está visível */
+#question-text.visible {
+  opacity: 1;
+}
+
+/* Contador de perguntas (ex: "3 / 28") */
+#question-counter {
+  font-size: 0.7rem;
+  color: #333;
+  letter-spacing: 3px;
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+}
+
+/* ==============================================
+   5. BOTÕES (SIM / NÃO)
+   ============================================== */
+
+#buttons-container {
+  display: flex;
+  gap: 30px;
+}
+
+.btn-answer {
+  background: transparent;
+  border: 1px solid #333;
+  color: #666;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9rem;
+  padding: 12px 40px;
+  cursor: pointer;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Efeito hover nos botões de resposta */
+.btn-answer:hover {
+  color: #8b0000;
+  border-color: #8b0000;
+  box-shadow: 0 0 20px rgba(139, 0, 0, 0.15);
+}
+
+/* Efeito de "onda" ao clicar (via pseudo-elemento) */
+.btn-answer::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(139, 0, 0, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.4s ease, height 0.4s ease;
+}
+
+.btn-answer:active::after {
+  width: 200px;
+  height: 200px;
+}
+
+/* ==============================================
+   6. CAMPO DE INPUT (Última Pergunta)
+   ============================================== */
+
+#input-container {
+  display: none; /* Escondido até a última pergunta */
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+#name-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #333;
+  color: #c8c8c8;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.3rem;
+  padding: 10px 5px;
+  text-align: center;
+  width: 200px;
+  letter-spacing: 4px;
+  outline: none;
+  caret-color: #8b0000;
+  transition: border-color 0.3s ease;
+}
+
+/* Quando o input recebe foco */
+#name-input:focus {
+  border-bottom-color: #8b0000;
+}
+
+/* Placeholder estilizado */
+#name-input::placeholder {
+  color: #2a2a2a;
+  letter-spacing: 2px;
+  font-size: 0.8rem;
+}
+
+/* ==============================================
+   7. TELA FINAL (Scare / Mensagem Final)
+   ============================================== */
+
+#final-screen {
+  display: none; /* Escondido até o final */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #0a0a0a;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000; /* Acima de tudo */
+  gap: 30px;
+}
+
+/* Mensagem final assustadora */
+.final-message {
+  font-size: 2.5rem;
+  color: #8b0000;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 20px rgba(139, 0, 0, 0.6),
+    0 0 60px rgba(139, 0, 0, 0.3),
+    0 0 100px rgba(139, 0, 0, 0.1);
+  animation: glitch 0.3s infinite, pulse 2s ease-in-out infinite;
+}
+
+/* Submensagem final */
+.final-submessage {
+  font-size: 0.9rem;
+  color: #444;
+  letter-spacing: 4px;
+  animation: flicker 2s ease-in-out infinite;
+}
+
+/* Nome do amigo na tela final */
+.final-name {
+  font-size: 1.4rem;
+  color: #660000;
+  letter-spacing: 10px;
+  margin-top: 20px;
+  animation: fadeIn 3s ease-in-out;
+}
+
+/* ==============================================
+   8. ANIMAÇÕES (@keyframes)
+   ============================================== */
+
+/* Fade in simples */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Pulsar - o texto "respira" */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.7; }
+}
+
+/* Flicker - simula uma luz piscando */
+@keyframes flicker {
+  0%, 100%  { opacity: 0.6; }
+  5%        { opacity: 0.2; }
+  10%       { opacity: 0.7; }
+  15%       { opacity: 0.4; }
+  20%, 80%  { opacity: 0.6; }
+  85%       { opacity: 0.3; }
+  90%       { opacity: 0.7; }
+}
+
+/* Glitch - distorção visual rápida */
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+    text-shadow: 
+      0 0 20px rgba(139, 0, 0, 0.6),
+      0 0 60px rgba(139, 0, 0, 0.3);
+  }
+  20% {
+    transform: translate(-3px, 2px);
+    text-shadow: 
+      3px 0 #8b0000,
+      -3px 0 #00008b;
+  }
+  40% {
+    transform: translate(3px, -1px);
+    text-shadow: 
+      -2px 0 #8b0000,
+      2px 0 #00008b;
+  }
+  60% {
+    transform: translate(-1px, 1px);
+    text-shadow: 
+      0 0 20px rgba(139, 0, 0, 0.6),
+      0 0 60px rgba(139, 0, 0, 0.3);
+  }
+  80% {
+    transform: translate(2px, -2px);
+    text-shadow: 
+      2px 0 #8b0000,
+      -2px 0 #00008b;
+  }
+  100% {
+    transform: translate(0);
+    text-shadow: 
+      0 0 20px rgba(139, 0, 0, 0.6),
+      0 0 60px rgba(139, 0, 0, 0.3);
+  }
+}
+
+/* Screen shake - tremor na tela */
+@keyframes screenShake {
+  0%, 100% { transform: translate(0); }
+  10%      { transform: translate(-5px, 3px); }
+  20%      { transform: translate(4px, -4px); }
+  30%      { transform: translate(-3px, 1px); }
+  40%      { transform: translate(5px, -2px); }
+  50%      { transform: translate(-2px, 4px); }
+  60%      { transform: translate(3px, -3px); }
+  70%      { transform: translate(-4px, 2px); }
+  80%      { transform: translate(2px, -1px); }
+  90%      { transform: translate(-1px, 3px); }
+}
+
+/* Classe utilitária para aplicar screen shake */
+.shake {
+  animation: screenShake 0.4s ease-in-out;
+}
+
+/* Flash vermelho - tela inteira pisca em vermelho */
+.red-flash {
+  animation: redFlash 0.5s ease-in-out;
+}
+
+@keyframes redFlash {
+  0%, 100% { background-color: #0a0a0a; }
+  50%      { background-color: #1a0000; }
+}
+
+/* ==============================================
+   9. RESPONSIVIDADE
+   ============================================== */
+
+@media (max-width: 600px) {
+  .start-title {
+    font-size: 1.3rem;
+    letter-spacing: 4px;
+  }
+
+  #question-text {
+    font-size: 1.1rem;
+  }
+
+  .final-message {
+    font-size: 1.5rem;
+  }
+
+  .btn-answer {
+    padding: 10px 25px;
+    font-size: 0.8rem;
+  }
+
+  #question-counter {
+    bottom: 15px;
+    right: 15px;
+  }
+}
